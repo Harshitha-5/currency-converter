@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .converter-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+        
+        .converter-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .converter-title {
+            color: #2c3e50;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .form-label {
+            color: #34495e;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-select, .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        
+        .form-select:focus, .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background-color: white;
+        }
+        
+        .convert-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .convert-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            background: linear-gradient(45deg, #5a6fd8, #6a42a0);
+        }
+        
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .result-label {
+            color: #6c757d;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .result-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+            word-break: break-all;
+        }
+        
+        .result-currency {
+            font-size: 1.5rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .alert {
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        
+        .swap-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 20px;
+            padding: 10px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin: 10px auto;
+            display: block;
+        }
+        
+        .swap-btn:hover {
+            background-color: #667eea;
+            color: white;
+            transform: rotate(180deg);
+        }
+        
+        .debug-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #6c757d;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 576px) {
+            .converter-card {
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .converter-title {
+                font-size: 1.5rem;
+            }
+            
+            .result-amount {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="converter-container">
+        <div class="converter-card">
+            <h1 class="converter-title">Currency Converter</h1>
+            
+            <form id="converterForm">
+                <div class="mb-3">
+                    <label for="sourceCurrency" class="form-label">Source Currency</label>
+                    <select class="form-select" id="sourceCurrency" required>
+                        <option value="">Select Source</option>
+                    </select>
+                </div>
+                
+                <button type="button" class="swap-btn" id="swapBtn" title="Swap currencies">
+                    <i class="fas fa-exchange-alt"></i>
+                </button>
+                
+                <div class="mb-3">
+                    <label for="targetCurrency" class="form-label">Target Currency</label>
+                    <select class="form-select" id="targetCurrency" required>
+                        <option value="">Select Target</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Amount to Convert</label>
+                    <input type="number" class="form-control" id="amount" placeholder="e.g., 100" step="0.01" min="0.01" required>
+                </div>
+                
+                <button type="submit" class="convert-btn" id="convertBtn">
+                    <span id="buttonText">Convert</span>
+                    <div class="spinner-border spinner-border-sm ms-2 d-none" id="loadingSpinner">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </button>
+            </form>
+            
+            <div id="messageArea"></div>
+            <div id="debugArea" class="debug-section" style="display: none;"></div>
+            
+            <div class="result-section">
+                <div class="result-label">Converted Amount:</div>
+                <div class="result-amount" id="resultAmount">0.00</div>
+                <div class="result-currency" id="resultCurrency">TARGET CURRENCY</div>
+                <small class="text-muted mt-2 d-block" id="exchangeRate"></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables for debugging
+        let debugMode = false;
+        let converter = null;
+
+        // Simple exchange rates (fallback data)
+        const fallbackRates = {
+            'USD': { 'EUR': 0.85, 'GBP': 0.73, 'JPY': 110, 'AUD': 1.35, 'CAD': 1.25, 'CHF': 0.88, 'CNY': 6.45, 'INR': 74.5 },
+            'EUR': { 'USD': 1.18, 'GBP': 0.86, 'JPY': 129, 'AUD': 1.59, 'CAD': 1.47, 'CHF': 1.04, 'CNY': 7.59, 'INR': 87.7 },
+            'GBP': { 'USD': 1.37, 'EUR': 1.16, 'JPY': 151, 'AUD': 1.85, 'CAD': 1.71, 'CHF': 1.21, 'CNY': 8.84, 'INR': 102 },
+            'JPY': { 'USD': 0.0091, 'EUR': 0.0077, 'GBP': 0.0066, 'AUD': 0.012, 'CAD': 0.011, 'CHF': 0.008, 'CNY': 0.059, 'INR': 0.68 },
+            'AUD': { 'USD': 0.74, 'EUR': 0.63, 'GBP': 0.54, 'JPY': 81.5, 'CAD': 0.93, 'CHF': 0.65, 'CNY': 4.78, 'INR': 55.2 },
+            'CAD': { 'USD': 0.8, 'EUR': 0.68, 'GBP': 0.58, 'JPY': 88, 'AUD': 1.08, 'CHF': 0.70, 'CNY': 5.16, 'INR': 59.6 },
+            'CHF': { 'USD': 1.14, 'EUR': 0.96, 'GBP': 0.83, 'JPY': 125, 'AUD': 1.53, 'CAD': 1.42, 'CNY': 7.33, 'INR': 84.7 },
+            'CNY': { 'USD': 0.155, 'EUR': 0.132, 'GBP': 0.113, 'JPY': 17.1, 'AUD': 0.209, 'CAD': 0.194, 'CHF': 0.136, 'INR': 11.6 },
+            'INR': { 'USD': 0.0134, 'EUR': 0.0114, 'GBP': 0.0098, 'JPY': 1.47, 'AUD': 0.018, 'CAD': 0.0168, 'CHF': 0.0118, 'CNY': 0.086 }
+        };
+
+        const currencies = {
+            'USD': 'United States Dollar',
+            'EUR': 'Euro',
+            'GBP': 'British Pound Sterling',
+            'JPY': 'Japanese Yen',
+            'AUD': 'Australian Dollar',
+            'CAD': 'Canadian Dollar',
+            'CHF': 'Swiss Franc',
+            'CNY': 'Chinese Yuan',
+            'INR': 'Indian Rupee',
+            'KRW': 'South Korean Won',
+            'SGD': 'Singapore Dollar',
+            'HKD': 'Hong Kong Dollar',
+            'NOK': 'Norwegian Krone',
+            'SEK': 'Swedish Krona',
+            'DKK': 'Danish Krone',
+            'PLN': 'Polish Zloty',
+            'CZK': 'Czech Koruna',
+            'HUF': 'Hungarian Forint',
+            'RUB': 'Russian Ruble',
+            'BRL': 'Brazilian Real',
+            'MXN': 'Mexican Peso',
+            'ZAR': 'South African Rand',
+            'TRY': 'Turkish Lira',
+            'NZD': 'New Zealand Dollar'
+        };
+
+        function debug(message) {
+            console.log('DEBUG:', message);
+            if (debugMode) {
+                const debugArea = document.getElementById('debugArea');
+                debugArea.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+                debugArea.style.display = 'block';
+                debugArea.scrollTop = debugArea.scrollHeight;
+            }
+        }
+
+        function showMessage(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            const alertClass = type === 'error' ? 'alert-danger' : type === 'success' ? 'alert-success' : 'alert-info';
+            messageArea.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            const button = document.getElementById('convertBtn');
+            const buttonText = document.getElementById('buttonText');
+            const spinner = document.getElementById('loadingSpinner');
+            
+            if (show) {
+                button.disabled = true;
+                buttonText.textContent = 'Converting...';
+                spinner.classList.remove('d-none');
+            } else {
+                button.disabled = false;
+                buttonText.textContent = 'Convert';
+                spinner.classList.add('d-none');
+            }
+        }
+
+        function populateDropdowns() {
+            const sourceSelect = document.getElementById('sourceCurrency');
+            const targetSelect = document.getElementById('targetCurrency');
+            
+            sourceSelect.innerHTML = '<option value="">Select Source</option>';
+            targetSelect.innerHTML = '<option value="">Select Target</option>';
+            
+            Object.entries(currencies).forEach(([code, name]) => {
+                sourceSelect.appendChild(new Option(`${code} - ${name}`, code));
+                targetSelect.appendChild(new Option(`${code} - ${name}`, code));
+            });
+            
+            // Set defaults
+            sourceSelect.value = 'USD';
+            targetSelect.value = 'EUR';
+            
+            debug(`Populated dropdowns with ${Object.keys(currencies).length} currencies`);
+        }
+
+        async function fetchExchangeRate(from, to) {
+            debug(`Fetching rate: ${from} -> ${to}`);
+            
+            // Try Frankfurter API first
+            try {
+                const response = await fetch(`https://api.frankfurter.app/latest?from=${from}&to=${to}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const rate = data.rates[to];
+                    if (rate) {
+                        debug(`Frankfurter API success: 1 ${from} = ${rate} ${to}`);
+                        return rate;
+                    }
+                }
+            } catch (error) {
+                debug(`Frankfurter API failed: ${error.message}`);
+            }
+
+            // Try ExchangeRate-API
+            try {
+                const response = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const rate = data.rates[to];
+                    if (rate) {
+                        debug(`ExchangeRate-API success: 1 ${from} = ${rate} ${to}`);
+                        return rate;
+                    }
+                }
+            } catch (error) {
+                debug(`ExchangeRate-API failed: ${error.message}`);
+            }
+
+            // Fallback to static rates
+            debug(`Using fallback rates for ${from} -> ${to}`);
+            if (from === to) return 1;
+            
+            if (fallbackRates[from] && fallbackRates[from][to]) {
+                return fallbackRates[from][to];
+            }
+            
+            // If direct rate not available, try via USD
+            if (from !== 'USD' && to !== 'USD') {
+                const fromToUsd = fallbackRates[from] ? fallbackRates[from]['USD'] : (1 / (fallbackRates['USD'][from] || 1));
+                const usdToTarget = fallbackRates['USD'][to] || 1;
+                return fromToUsd * usdToTarget;
+            }
+            
+            throw new Error('Exchange rate not available');
+        }
+
+        async function convertCurrency() {
+            debug('Starting conversion...');
+            
+            const sourceCurrency = document.getElementById('sourceCurrency').value;
+            const targetCurrency = document.getElementById('targetCurrency').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            debug(`Input: ${amount} ${sourceCurrency} -> ${targetCurrency}`);
+            
+            // Validation
+            if (!sourceCurrency) {
+                showMessage('Please select a source currency', 'error');
+                return;
+            }
+            
+            if (!targetCurrency) {
+                showMessage('Please select a target currency', 'error');
+                return;
+            }
+            
+            if (isNaN(amount) || amount <= 0) {
+                showMessage('Please enter a valid amount greater than 0', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                let exchangeRate;
+                let convertedAmount;
+                
+                if (sourceCurrency === targetCurrency) {
+                    exchangeRate = 1;
+                    convertedAmount = amount;
+                    debug('Same currency conversion');
+                } else {
+                    exchangeRate = await fetchExchangeRate(sourceCurrency, targetCurrency);
+                    convertedAmount = amount * exchangeRate;
+                    debug(`Conversion: ${amount} * ${exchangeRate} = ${convertedAmount}`);
+                }
+                
+                // Display result
+                document.getElementById('resultAmount').textContent = convertedAmount.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 6
+                });
+                
+                document.getElementById('resultCurrency').textContent = `${targetCurrency} - ${currencies[targetCurrency]}`;
+                
+                document.getElementById('exchangeRate').textContent = 
+                    `1 ${sourceCurrency} = ${exchangeRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} ${targetCurrency}`;
+                
+                showMessage('Conversion completed successfully!', 'success');
+                debug('Conversion completed successfully');
+                
+            } catch (error) {
+                debug(`Conversion failed: ${error.message}`);
+                showMessage('Conversion failed. Please try again.', 'error');
+                console.error('Conversion error:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function swapCurrencies() {
+            const sourceSelect = document.getElementById('sourceCurrency');
+            const targetSelect = document.getElementById('targetCurrency');
+            
+            const sourceValue = sourceSelect.value;
+            const targetValue = targetSelect.value;
+            
+            if (sourceValue && targetValue) {
+                sourceSelect.value = targetValue;
+                targetSelect.value = sourceValue;
+                debug(`Swapped currencies: ${sourceValue} <-> ${targetValue}`);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            debug('Page loaded, initializing...');
+            
+            // Populate dropdowns
+            populateDropdowns();
+            
+            // Add event listeners
+            document.getElementById('converterForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                convertCurrency();
+            });
+            
+            document.getElementById('swapBtn').addEventListener('click', swapCurrencies);
+            
+            // Enable debug mode with triple click on title
+            let clickCount = 0;
+            document.querySelector('.converter-title').addEventListener('click', function() {
+                clickCount++;
+                if (clickCount === 3) {
+                    debugMode = !debugMode;
+                    document.getElementById('debugArea').style.display = debugMode ? 'block' : 'none';
+                    debug(`Debug mode ${debugMode ? 'enabled' : 'disabled'}`);
+                    clickCount = 0;
+                }
+                setTimeout(() => clickCount = 0, 1000);
+            });
+            
+            showMessage('Currency converter ready!', 'success');
+            debug('Initialization complete');
+        });
+
+        // Test function - you can call this from browser console
+        function testConversion() {
+            document.getElementById('sourceCurrency').value = 'USD';
+            document.getElementById('targetCurrency').value = 'EUR';
+            document.getElementById('amount').value = '100';
+            convertCurrency();
+        }
+    </script>
+</body>
+</html>
